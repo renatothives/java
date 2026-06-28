@@ -1,0 +1,38 @@
+name: Release
+
+# Roda toda vez que algo é mergeado/pushado na main
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # precisa do histórico completo pra analisar todos os commits
+
+      - name: Setup Node.js (necessário pra rodar o semantic-release)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+
+      - name: Instalar dependências do semantic-release
+        run: |
+          npm install -g semantic-release@22 \
+            @semantic-release/changelog@6 \
+            @semantic-release/git@10 \
+            conventional-changelog-conventionalcommits@7
+
+      - name: Executar semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx semantic-release
